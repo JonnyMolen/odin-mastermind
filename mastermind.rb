@@ -76,6 +76,7 @@ class Checker
       end
     end
     
+    #loop through the leftover guess
     leftover_guess.each do |color|
       if leftover_secret.include?(color)
         count += 1
@@ -105,6 +106,7 @@ class Player
     end
   end
 
+  #lets the player type a secret code, using the same checks as make_guess
   def make_code
       make_guess
   end
@@ -112,6 +114,7 @@ end
 
 #game class
 class Game
+  #game function method
   def game_function
       cpu = Computer.new
       player = Player.new
