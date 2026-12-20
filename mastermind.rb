@@ -6,13 +6,33 @@ class Computer
   #create array of colors
   COLORS = ["R","G", "B", "Y", "O", "P"]
 
+  #creates known empty array
+  def initialize
+    @known = Array.new(4)
+  end
+
+  #update remember cpu
+  def remember(exact_spots)
+    @known = exact_spots
+  end
+
   #takes 4 random colors
   def make_code
     Array.new(4) { COLORS.sample }
   end
 
+  #make guess
   def make_guess
-    make_code
+    guess = []
+    @known.each do |color|
+      if color
+        guess << color
+      else
+        #guesses one random color
+        guess << COLORS.sample
+      end
+    end
+    return guess
   end
 end
 
@@ -28,6 +48,19 @@ class Checker
     end
   end
       return count
+  end
+
+  #exact spots
+  def exact_spots(guess, secret)
+    exactspots = []
+      guess.each_with_index do | color, i|
+        if secret[i] == guess[i]
+          exactspots << color
+        else
+          exactspots << nil
+        end
+      end
+    return exactspots
   end
 
   #close
@@ -98,6 +131,7 @@ class Game
       if answer == "user"
         maker = player
         guesser = cpu
+
       else 
         maker = cpu
         guesser = player
@@ -111,6 +145,11 @@ class Game
         puts "Guess: #{guess.join}"
         correct = checker.exact(guess, secret)
         almost = checker.similar(guess, secret)
+        spots = checker.exact_spots(guess, secret)
+
+        if answer == "user"
+          cpu.remember(spots)
+        end
 
         if correct == 4
           puts "The code has been cracked!"
