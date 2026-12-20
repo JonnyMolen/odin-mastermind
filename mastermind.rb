@@ -2,13 +2,17 @@
 # Print out random set from these colors
 
 
-class Color
+class Computer
   #create array of colors
   COLORS = ["R","G", "B", "Y", "O", "P"]
 
   #takes 4 random colors
   def make_code
     Array.new(4) { COLORS.sample }
+  end
+
+  def make_guess
+    make_code
   end
 end
 
@@ -51,8 +55,8 @@ class Checker
 end
 
 #gets player guess
-class Player_guess
-  def input
+class Player
+  def make_guess
     loop do
       puts "Please enter a 4 letter code (R,G,B,O,P,Y): "
       #gets user input and upcases it
@@ -60,31 +64,56 @@ class Player_guess
       #plits into array
       player_input = player_input.chars
       #check if input is valid
-      if player_input.length == 4 && player_input.all? {|color| Color::COLORS.include?(color)}
+      if player_input.length == 4 && player_input.all? {|color| Computer::COLORS.include?(color)}
         return player_input
       else
         puts "Please input 4 of the selected colors: "
       end
     end
   end
+
+  def make_code
+      make_guess
+  end
 end
 
 #game class
 class Game
   def game_function
-      color = Color.new
-      player_guess = Player_guess.new
+      cpu = Computer.new
+      player = Player.new
       checker = Checker.new
-      secret = color.make_code
+      answer = ""
 
-      12.times do |i|
+    loop do
+      puts "Choose who is the Maker (User, or CPU): "
+      answer = gets.chomp.downcase
+      if answer == "user" || answer == "cpu"
+        break
+      else
+        puts "Please select User or CPU"
+      end
+    end
+
+      if answer == "user"
+        maker = player
+        guesser = cpu
+      else 
+        maker = cpu
+        guesser = player
+      end
+
+      secret = maker.make_code
+
+      12.times do |i|  
         puts "Guess #{i + 1} out of 12"        
-        guess = player_guess.input
+        guess = guesser.make_guess
+        puts "Guess: #{guess.join}"
         correct = checker.exact(guess, secret)
         almost = checker.similar(guess, secret)
 
         if correct == 4
-          puts "Congratulations, you win!"
+          puts "The code has been cracked!"
           return
         end
 
@@ -92,7 +121,7 @@ class Game
         puts "You have #{almost} similar"
       end
 
-      puts "You are out of Guesses, you lose"
+      puts "The code was not able to be cracked"
       puts "The secret message was #{secret.join}"
   end
 end
